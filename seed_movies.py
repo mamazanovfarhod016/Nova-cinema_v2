@@ -14,6 +14,7 @@ load_dotenv(Path(__file__).resolve().with_name(".env"), override=False)
 from backend.core.config import DEFAULT_BOOKING_DAYS_AHEAD, DEFAULT_TIMEZONE_OFFSET_MINUTES
 from backend.core.db import SessionLocal
 from backend.models import CinemaSettings, Movie, Show
+from demo_uz_data import uzbek_fields
 from backend.services.booking import cinema_now
 
 
@@ -563,13 +564,18 @@ async def seed_demo_movies() -> None:
         for payload in DEMO_MOVIES:
             values = dict(payload)
             times = values.pop("times", [])
-            exists = await session.scalar(
-                select(Movie.id).where(Movie.title == values["title"]).limit(1)
+            uz = uzbek_fields(values) or {}
+            existing = await session.scalar(
+                select(Movie).where(Movie.title == values["title"]).limit(1)
             )
-            if exists is not None:
+            if existing is not None:
+                # Fill the Uzbek texts of films seeded earlier; never overwrite edits.
+                for field, text in uz.items():
+                    if not getattr(existing, field):
+                        setattr(existing, field, text)
                 skipped += 1
                 continue
-            item = Movie(**values)
+            item = Movie(**values, **uz)
             session.add(item)
             await session.flush()
             session.add_all(
