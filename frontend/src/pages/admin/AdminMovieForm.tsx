@@ -224,8 +224,8 @@ export default function AdminMovieForm({ draft, editing, busy, error, onChange, 
           </section>
         </div>
 
-        {error && <p className="error">{error}</p>}
         <footer className="cms-modal-footer">
+          {error && <p className="error cms-modal-error" role="alert">{error}</p>}
           <button className="admin-ghost" onClick={onClose} disabled={busy}>{t('cancel')}</button>
           <button className="book" onClick={onSave} disabled={busy || uploading}>{busy ? t('saving') : editing ? t('saveChanges') : t('addMovie')}</button>
         </footer>
